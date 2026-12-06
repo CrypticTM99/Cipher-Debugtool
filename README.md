@@ -7,11 +7,11 @@ Modular HOOD toolkit (Godot 4.7 `override.cfg` autoload).
 ## Install
 
 1. Steam -> HOOD -> Manage -> **Browse local files**
-2. Copy **`override.cfg`** and the **`CrypticTM`** folder next to `HOOD.exe`
+2. Copy **`override.cfg`** and the **`Cipher`** folder next to `HOOD.exe`
 3. If `override.cfg` already exists, only add under `[autoload]`:
 
 ```ini
-CrypticCipher="*res://CrypticTM/cipher_core.gd"
+CrypticCipher="*res://Cipher/cipher_core.gd"
 ```
 
 4. Launch HOOD, **load into the city**, press **F8**
