@@ -3,8 +3,6 @@ extends Node
 ## Autoload: CrypticCipher="*res://CrypticTM/cipher_core.gd"
 ##
 ## HOOD puts the world in a SubViewport. Godot delivers keys to /root children
-## last-first, so a listener that stays the LAST child of /root sees F-keys
-## before the game eats them. (Same approach as the working GamesOMG teleport mod.)
 
 const VERSION := "0.2.2-dev"
 const TAG := "[Cipher]"
@@ -48,7 +46,7 @@ func _ready() -> void:
 	_register_modules()
 	_install_keys()
 	_build_ui()
-	log_line("Cipher %s READY — press %s for UI, %s teleport, %s back" % [
+	log_line("Cipher %s LOADED AND READY press %s for UI, %s teleport, %s back" % [
 		VERSION, OS.get_keycode_string(key_toggle), OS.get_keycode_string(key_tp), OS.get_keycode_string(key_back)
 	])
 

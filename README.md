@@ -2,7 +2,7 @@
 
 Modular HOOD toolkit (Godot 4.7 `override.cfg` autoload).
 
-**Version:** 0.2.1
+**Version:** 0.2.2-dev
 
 ## Install
 
