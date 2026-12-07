@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Cipher UI - modular panel 
+## Cipher UI modular panel host
 
 signal request_close
 
@@ -23,9 +23,9 @@ func setup(h: Node) -> void:
 	_body = get_node_or_null("Root/Margin/VBox/Body") as VBoxContainer
 	_status = get_node_or_null("Root/Margin/VBox/Status") as Label
 	if _title:
-		_title.text = "Cipher v0.2.1, CrypticTM"
+		_title.text = "Cipher  ·  CrypticTM"
 	if _status:
-		_status.text = "dev build - hooks may shift with HOOD patches"
+		_status.text = "dev build v0.2.2, hooks may shift with HOOD patches"
 	_build_tabs()
 	show_tab("Teleport")
 
@@ -161,7 +161,7 @@ func _make_teleport_page() -> Control:
 func _make_economy_page() -> Control:
 	var box := VBoxContainer.new()
 	var hint := Label.new()
-	hint.text = "Grants cash, some values might appear off for now"
+	hint.text = "Grants cash to player. Verify with Debug if nothing changes."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(hint)
 
@@ -192,7 +192,7 @@ func _make_economy_page() -> Control:
 	box.add_child(grant)
 
 	var probe := Button.new()
-	probe.text = "money related nodes"
+	probe.text = "Probe money-related nodes"
 	probe.pressed.connect(func():
 		set_status("See Debug log.")
 		host.mod_debug().probe_money_fields()
@@ -322,7 +322,7 @@ func _make_loader_page() -> Control:
 
 	var note := Label.new()
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.text = "Still in development. Public source later. PRs (when open) must stay under the 15% AI-assist guideline - see docs/STATUS.md."
+	note.text = "Still in development. Public source later. PRs (when open) must stay under the 15% AI-assist guideline — see docs/STATUS.md."
 	box.add_child(note)
 	return box
 

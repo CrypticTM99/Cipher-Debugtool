@@ -1,5 +1,5 @@
 extends RefCounted
-## Cipher inventory - read only dump)
+## Cipher inventory — read-only dump + storage look/interact (no capacity expand in 0.2.1)
 
 const MODULE_ID := "inventory"
 

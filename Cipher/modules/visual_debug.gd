@@ -1,6 +1,5 @@
 extends RefCounted
-## Cipher visual debug — hitboxes + look ray parented into the player's SubViewport world.
-## NPC overlays are rate-limited + distance-capped so FPS stays usable.
+## Cipher visual debug — real CollisionShape3D overlays, muted palette, FPS-safe NPCs
 
 const MODULE_ID := "visual"
 const NPC_MAX := 20
@@ -16,11 +15,11 @@ var show_velocity_line := false
 var show_debug_lines := false
 
 var _overlay_root: Node3D
-var _meshes: Dictionary = {}  # key -> {mi, tag, shape_id}
+var _meshes: Dictionary = {}
 var _look_mi: MeshInstance3D
 var _vel_mi: MeshInstance3D
 var _npc_accum := 0.0
-var _npc_cache: Array = []  # Node3D
+var _npc_cache: Array = []
 var _mat_player: StandardMaterial3D
 var _mat_npc: StandardMaterial3D
 var _mat_look: StandardMaterial3D
@@ -33,10 +32,11 @@ func module_id() -> String:
 
 func on_register(h: Node) -> void:
 	host = h
-	_mat_player = _make_mat(Color(0.15, 0.95, 1.0, 0.55))
-	_mat_npc = _make_mat(Color(1.0, 0.3, 0.15, 0.45))
-	_mat_look = _make_mat(Color(1.0, 0.92, 0.15, 0.95))
-	_mat_vel = _make_mat(Color(0.25, 1.0, 0.35, 0.95))
+	# Muted amber / soft white — not bright cyan
+	_mat_player = _make_mat(Color(0.95, 0.75, 0.25, 0.35))
+	_mat_npc = _make_mat(Color(0.90, 0.35, 0.25, 0.28))
+	_mat_look = _make_mat(Color(0.95, 0.90, 0.55, 0.70))
+	_mat_vel = _make_mat(Color(0.45, 0.85, 0.50, 0.70))
 	host.log_line("module visual online")
 
 
@@ -46,9 +46,8 @@ func _make_mat(c: Color) -> StandardMaterial3D:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = c
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.no_depth_test = true
-	m.render_priority = 10
-	# solid-ish translucent box is more visible than pure wireframe on many GPUs
+	m.no_depth_test = false
+	m.render_priority = 5
 	m.wireframe = false
 	return m
 
@@ -70,7 +69,7 @@ func set_player_hitbox(on: bool) -> String:
 	show_player_hitbox = on
 	if not on:
 		_clear_tag("player")
-	return "Player hitbox overlay: %s" % ("ON" if on else "OFF")
+	return "Player hitbox (real colliders): %s" % ("ON" if on else "OFF")
 
 
 func set_npc_hitboxes(on: bool) -> String:
@@ -78,7 +77,7 @@ func set_npc_hitboxes(on: bool) -> String:
 	if not on:
 		_clear_tag("npc")
 		_npc_cache.clear()
-	return "NPC hitboxes (max %d, %.0fm, every %.2fs): %s" % [NPC_MAX, NPC_RANGE, NPC_REFRESH, "ON" if on else "OFF"]
+	return "NPC hitboxes: %s" % ("ON" if on else "OFF")
 
 
 func set_look_ray(on: bool) -> String:
@@ -145,7 +144,6 @@ func _ensure_root() -> bool:
 	var p := _player()
 	if p == null or not p.is_inside_tree():
 		return false
-	# Must live in the same 3D world / SubViewport as the player (not under /root UI).
 	var world_parent: Node = p.get_parent()
 	if world_parent == null:
 		world_parent = p
@@ -157,7 +155,6 @@ func _ensure_root() -> bool:
 	_overlay_root.name = "CipherVisualOverlay"
 	_overlay_root.process_mode = Node.PROCESS_MODE_ALWAYS
 	world_parent.add_child(_overlay_root)
-	host.log_line("visual overlay parented under %s" % str(world_parent.get_path()))
 	return true
 
 
@@ -178,7 +175,7 @@ func _npc_bodies_capped() -> Array:
 	var p := _player()
 	if p != null:
 		origin = p.global_position
-	var candidates: Array = []  # [dist, node]
+	var candidates: Array = []
 	for g in ["npc", "npcs", "ai", "character", "pedestrian", "enemy"]:
 		for n in tree.get_nodes_in_group(g):
 			if not (n is Node3D) or not is_instance_valid(n):
@@ -188,9 +185,6 @@ func _npc_bodies_capped() -> Array:
 			var d: float = origin.distance_to((n as Node3D).global_position)
 			if d <= NPC_RANGE:
 				candidates.append([d, n])
-	# light name scan only near player branch if few group hits
-	if candidates.size() < 4 and p != null and p.get_parent() != null:
-		_collect_named_near(p.get_parent(), origin, candidates, 0)
 	candidates.sort_custom(func(a, b): return a[0] < b[0])
 	var i := 0
 	while i < candidates.size() and out.size() < NPC_MAX:
@@ -201,25 +195,12 @@ func _npc_bodies_capped() -> Array:
 	return out
 
 
-func _collect_named_near(n: Node, origin: Vector3, candidates: Array, depth: int) -> void:
-	if depth > 8 or candidates.size() > 60:
-		return
-	if n is CharacterBody3D or n is RigidBody3D:
-		var nm := String(n.name).to_lower()
-		if ("npc" in nm or "ped" in nm or "ai" in nm or "enemy" in nm or "civilian" in nm) and not n.is_in_group("local_player"):
-			var d: float = origin.distance_to((n as Node3D).global_position)
-			if d <= NPC_RANGE:
-				candidates.append([d, n])
-	for c in n.get_children():
-		_collect_named_near(c, origin, candidates, depth + 1)
-
-
 func _update_body_hitboxes(bodies: Array, tag: String, mat: StandardMaterial3D) -> void:
 	var live: Dictionary = {}
 	for body in bodies:
 		if body == null or not is_instance_valid(body):
 			continue
-		_walk_shapes(body, body, tag, mat, live, 0)
+		_walk_shapes(body, tag, mat, live, 0)
 	var dead: Array = []
 	for k in _meshes.keys():
 		var meta: Dictionary = _meshes[k]
@@ -234,15 +215,15 @@ func _update_body_hitboxes(bodies: Array, tag: String, mat: StandardMaterial3D) 
 		_meshes.erase(k)
 
 
-func _walk_shapes(root_body: Node, n: Node, tag: String, mat: StandardMaterial3D, live: Dictionary, depth: int) -> void:
-	if depth > 6:
+func _walk_shapes(n: Node, tag: String, mat: StandardMaterial3D, live: Dictionary, depth: int) -> void:
+	if depth > 8:
 		return
 	if n is CollisionShape3D:
 		var cs := n as CollisionShape3D
 		if cs.shape != null and not cs.disabled:
 			_sync_shape_mesh(cs, tag, mat, live)
 	for c in n.get_children():
-		_walk_shapes(root_body, c, tag, mat, live, depth + 1)
+		_walk_shapes(c, tag, mat, live, depth + 1)
 
 
 func _sync_shape_mesh(cs: CollisionShape3D, tag: String, mat: StandardMaterial3D, live: Dictionary) -> void:
@@ -258,14 +239,20 @@ func _sync_shape_mesh(cs: CollisionShape3D, tag: String, mat: StandardMaterial3D
 		mi.name = "CipherHB_%s" % key
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.material_override = mat
-		# slightly larger so it reads outside the mesh
-		mi.scale = Vector3(1.05, 1.05, 1.05)
+		# Exact size — no scale inflate so it matches the real collider
+		mi.scale = Vector3.ONE
 		_overlay_root.add_child(mi)
 		var mesh := _mesh_from_shape(cs.shape)
 		if mesh != null:
 			mi.mesh = mesh
-		_meshes[key] = {"mi": mi, "tag": tag}
+		_meshes[key] = {"mi": mi, "tag": tag, "shape_id": cs.shape.get_instance_id() if cs.shape else 0}
+	# If shape resource changed, rebuild mesh
+	var sid = cs.shape.get_instance_id() if cs.shape else 0
+	if _meshes[key].get("shape_id", -1) != sid:
+		mi.mesh = _mesh_from_shape(cs.shape)
+		_meshes[key]["shape_id"] = sid
 	mi.visible = true
+	# Exact world transform of the game's CollisionShape3D
 	mi.global_transform = cs.global_transform
 
 
@@ -293,9 +280,23 @@ func _mesh_from_shape(shape: Shape3D) -> Mesh:
 		cyl.bottom_radius = cy.radius
 		cyl.height = cy.height
 		return cyl
+	if shape is ConvexPolygonShape3D:
+		# approximate with box from points if any
+		var cv := shape as ConvexPolygonShape3D
+		var pts: PackedVector3Array = cv.points
+		if pts.size() > 0:
+			var mn := pts[0]
+			var mx := pts[0]
+			for pt in pts:
+				mn = mn.min(pt)
+				mx = mx.max(pt)
+			var box2 := BoxMesh.new()
+			box2.size = (mx - mn).abs()
+			return box2
+	# fallback capsule matching typical player
 	var fb := CapsuleMesh.new()
-	fb.radius = 0.35
-	fb.height = 1.7
+	fb.radius = 0.3
+	fb.height = 1.6
 	return fb
 
 
@@ -327,8 +328,8 @@ func _draw_look_ray() -> void:
 	var space := _space_from(p if p != null else cam)
 	if space != null:
 		var q := PhysicsRayQueryParameters3D.create(origin, target)
-		if p != null:
-			q.exclude = [p.get_rid()]
+		if p != null and p is CollisionObject3D:
+			q.exclude = [(p as CollisionObject3D).get_rid()]
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
 			target = hit.position
@@ -359,17 +360,14 @@ func _line_mesh(existing: MeshInstance3D, name: String, a: Vector3, b: Vector3, 
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.material_override = mat
 		_overlay_root.add_child(mi)
-	# thick-ish line via thin box stretched between points (lines are easy to miss)
 	var mid: Vector3 = (a + b) * 0.5
-	var length: float = a.distance_to(b)
-	if length < 0.01:
-		length = 0.01
+	var length: float = maxf(a.distance_to(b), 0.01)
 	var box := BoxMesh.new()
-	box.size = Vector3(0.04, 0.04, length)
+	box.size = Vector3(0.03, 0.03, length)
 	mi.mesh = box
 	mi.visible = true
-	var basis := Basis()
 	var dir: Vector3 = (b - a).normalized()
+	var basis := Basis.IDENTITY
 	if dir.length() > 0.001:
 		basis = Basis.looking_at(dir, Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT)
 	mi.global_transform = Transform3D(basis, mid)
@@ -387,8 +385,7 @@ func _active_camera() -> Camera3D:
 	var tree := host.get_tree()
 	if tree == null:
 		return null
-	var c2 := tree.root.get_viewport().get_camera_3d()
-	return c2
+	return tree.root.get_viewport().get_camera_3d()
 
 
 func _space_from(n: Node) -> PhysicsDirectSpaceState3D:
@@ -414,13 +411,13 @@ func look_target_info() -> String:
 		return "No camera / player."
 	var space := _space_from(p if p != null else cam)
 	if space == null:
-		return "No physics space (is overlay in the world?)."
+		return "No physics space."
 	var q := PhysicsRayQueryParameters3D.create(origin, origin + dir * 12.0)
-	if p != null:
-		q.exclude = [p.get_rid()]
+	if p is CollisionObject3D:
+		q.exclude = [(p as CollisionObject3D).get_rid()]
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
-		return "Looking at: nothing (12m)\norigin=%s" % str(origin)
+		return "Looking at: nothing (12m)"
 	var collider = hit.get("collider")
 	var path := "?"
 	if collider is Node:

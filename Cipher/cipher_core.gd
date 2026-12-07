@@ -6,7 +6,7 @@ extends Node
 ## last-first, so a listener that stays the LAST child of /root sees F-keys
 ## before the game eats them. (Same approach as the working GamesOMG teleport mod.)
 
-const VERSION := "0.2.1"
+const VERSION := "0.2.2-dev"
 const TAG := "[Cipher]"
 
 var key_toggle: int = KEY_F8
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_register_modules()
 	_install_keys()
 	_build_ui()
-	log_line("Cipher %s READY - press %s for UI, %s teleport, %s back" % [
+	log_line("Cipher %s READY — press %s for UI, %s teleport, %s back" % [
 		VERSION, OS.get_keycode_string(key_toggle), OS.get_keycode_string(key_tp), OS.get_keycode_string(key_back)
 	])
 
@@ -58,7 +58,7 @@ func _load_cfg() -> void:
 	var path := _dir.path_join("cipher.cfg")
 	var err := cf.load(path)
 	if err != OK:
-		log_line("cipher.cfg missing or invalid (err %s) - defaults F8/F7/F10" % str(err))
+		log_line("cipher.cfg missing or invalid (err %s) — defaults F8/F7/F10" % str(err))
 		return
 	var t_s := str(cf.get_value("keys", "toggle", "F8")).strip_edges()
 	var tp_s := str(cf.get_value("keys", "teleport", "F7")).strip_edges()
@@ -75,7 +75,7 @@ func _load_cfg() -> void:
 
 
 func _register_modules() -> void:
-	for rel in ["modules/teleport.gd", "modules/economy.gd", "modules/debug_tools.gd", "modules/visual_debug.gd", "modules/inventory.gd", "modules/mods_info.gd"]:
+	for rel in ["modules/teleport.gd", "modules/economy.gd", "modules/debug_tools.gd", "modules/visual_debug.gd", "modules/inventory.gd", "modules/mods_info.gd", "modules/builder.gd"]:
 		var path := _dir.path_join(rel)
 		if not ResourceLoader.exists(path):
 			log_line("missing module %s" % path)
@@ -125,6 +125,10 @@ func mod_mods() -> Object:
 	return get_module("mods")
 
 
+func mod_builder() -> Object:
+	return get_module("builder")
+
+
 
 
 var _pause_layer: CanvasLayer
@@ -137,6 +141,9 @@ func _process(delta: float) -> void:
 	var vis = mod_visual()
 	if vis != null and vis.has_method("tick"):
 		vis.tick(delta)
+	var bld = mod_builder()
+	if bld != null and bld.has_method("tick"):
+		bld.tick(delta)
 	_update_pause_mods_panel()
 
 
@@ -194,6 +201,8 @@ func key_event(event: InputEvent) -> void:
 		log_line(msg3)
 	elif code == KEY_F6 and _once():
 		toggle_mods_panel()
+	elif code == KEY_F9 and _once():
+		toggle_builder()
 	elif _ui_open and code == KEY_ESCAPE and _once():
 		toggle_ui()
 	else:
@@ -244,7 +253,7 @@ func _find_player_walk(n: Node, depth: int) -> Node3D:
 	return null
 
 
-# ---------- UI (always plain CanvasLayer - works even if JuicyWindow is missing) ----------
+# ---------- UI (juicy sucks sometimes - works even if JuicyWindow is missing) ----------
 
 func _build_ui() -> void:
 	_layer = CanvasLayer.new()
@@ -269,6 +278,7 @@ func _build_ui() -> void:
 	_panel_style.set_corner_radius_all(10)
 	_panel.add_theme_stylebox_override("panel", _panel_style)
 	apply_theme(_theme_name)
+	_try_hood_theme()
 	_layer.add_child(_panel)
 
 	var margin := MarginContainer.new()
@@ -304,13 +314,14 @@ func _build_ui() -> void:
 	vbox.add_child(_body)
 
 	_status = Label.new()
-	_status.text = "F8 UI · F7 tp · F10 back · F6 mods · Esc close"
+	_status.text = "F8 UI · F9 Builder · F7 tp · F10 back · F6 mods · Esc close"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(_status)
 
 	_add_tab(tabs, "Teleport", _page_teleport())
 	_add_tab(tabs, "Economy", _page_economy())
+	_add_tab(tabs, "Builder", _page_builder())
 	_add_tab(tabs, "Visual", _page_visual())
 	_add_tab(tabs, "Inventory", _page_inventory())
 	_add_tab(tabs, "Debug", _page_debug())
@@ -349,8 +360,11 @@ func toggle_ui() -> void:
 		_panel.visible = _ui_open
 	if _ui_open:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		# refresh player pos label if present
 		_refresh_pos_label()
+		_try_hood_theme()
+		_open_juicy_if_possible()
+	else:
+		_close_juicy_if_possible()
 	log_line("UI %s" % ("OPEN" if _ui_open else "closed"))
 
 
@@ -487,6 +501,11 @@ func _page_economy() -> Control:
 		set_status(mod_economy().grant(_money_edit.text.to_int()))
 	)
 	box.add_child(grant)
+	var bal := Button.new()
+	bal.text = "Read balance"
+	bal.focus_mode = Control.FOCUS_NONE
+	bal.pressed.connect(func(): set_status(mod_economy().read_balance()))
+	box.add_child(bal)
 	return box
 
 
@@ -1017,17 +1036,235 @@ func _page_credits() -> Control:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.text = (
 		"Version %s\n\n"
-		+ "A modular toolkit (Godot override.cfg autoload).\n\n"
+		+ "A modular HOOD toolkit (Godot override.cfg autoload).\n\n"
 		+ "Credits\n"
-		+ "• CrypticTM - design & maintenance\n"
-		+ "• HOOD community modders - override.cfg patterns\n"
+		+ "• CrypticTM — design & maintenance\n"
+		+ "• HOOD community modders — override.cfg patterns\n"
 		+ "• Not affiliated with AOZ / HOOD\n\n"
 		+ "Status\n"
-		+ "• In development - public source later\n"
+		+ "• In development — public source later\n"
 		+ "• No AI is used to author Cipher\n"
 		+ "• PRs (when public): less than 15%% AI-assisted\n\n"
 		+ "License: MIT\n"
 		+ "Keys: F8 menu · F7 teleport/clipboard · F10 back · F6 mods list"
 	) % VERSION
 	box.add_child(body)
+	return box
+
+
+func toggle_builder() -> void:
+	if not _ui_open:
+		toggle_ui()
+	show_tab("Builder")
+	log_line("Builder tab (F9)")
+
+
+func _cls(name: String):
+	for row in ProjectSettings.get_global_class_list():
+		if String(row.get("class", "")) == name:
+			var path := String(row.get("path", ""))
+			if path != "":
+				return load(path)
+	return null
+
+
+func _try_hood_theme() -> void:
+	# Apply HOOD's UITheme to Cipher panel so controls match the game
+	var theme_cls = _cls("UITheme")
+	if theme_cls == null:
+		return
+	var th = null
+	if theme_cls.has_method("get_theme"):
+		th = theme_cls.get_theme()
+	elif "theme" in theme_cls:
+		th = theme_cls.get("theme")
+	if th is Theme and _panel != null:
+		_panel.theme = th
+		log_line("applied HOOD UITheme to Cipher panel")
+
+
+var _juicy_win = null
+
+
+func _open_juicy_if_possible() -> void:
+	# Prefer HOOD JuicyWindow so mouse/movement behave like native menus
+	if _juicy_win != null and is_instance_valid(_juicy_win):
+		if _juicy_win.has_method("open"):
+			_juicy_win.call("open")
+		elif "is_open" in _juicy_win:
+			pass
+		return
+	var jw = _cls("JuicyWindow")
+	var ui = get_node_or_null(^"/root/UIManager")
+	if jw == null or ui == null or _panel == null:
+		return
+	# Keep our CanvasLayer panel; register a lightweight JuicyWindow shell for input focus
+	_juicy_win = jw.new()
+	_juicy_win.name = "CipherJuicyShell"
+	_juicy_win.set("window_id", &"cryptic_cipher")
+	_juicy_win.set("pauses_game", false)
+	_juicy_win.set("closable", true)
+	_juicy_win.set("exclusive", false)
+	_juicy_win.set("blocks_gameplay", true)
+	_juicy_win.set("allows_movement", false)
+	_juicy_win.set("dither_background", false)
+	if _layer:
+		_layer.add_child(_juicy_win)
+	if _juicy_win.has_method("open"):
+		_juicy_win.call("open")
+	log_line("JuicyWindow shell open")
+
+
+func _close_juicy_if_possible() -> void:
+	if _juicy_win == null or not is_instance_valid(_juicy_win):
+		_juicy_win = null
+		return
+	if _juicy_win.has_method("close"):
+		_juicy_win.call("close")
+	_juicy_win.queue_free()
+	_juicy_win = null
+
+
+func _page_builder() -> Control:
+	var box := VBoxContainer.new()
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var hint := Label.new()
+	hint.text = "Search in-world objects, pick index, Place (max 10). Ghost has no collision. Then move/rotate/scale."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(hint)
+	var out := TextEdit.new()
+	out.editable = false
+	out.custom_minimum_size = Vector2(0, 120)
+	out.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var srow := HBoxContainer.new()
+	var search_e := LineEdit.new()
+	search_e.placeholder_text = "Search: crate, door, building…"
+	search_e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var b_search := Button.new()
+	b_search.text = "Search"
+	b_search.focus_mode = Control.FOCUS_NONE
+	b_search.pressed.connect(func():
+		out.text = mod_builder().search_objects(search_e.text)
+		set_status("Search done.")
+	)
+	srow.add_child(search_e)
+	srow.add_child(b_search)
+	box.add_child(srow)
+	var prow := HBoxContainer.new()
+	var idx_e := LineEdit.new()
+	idx_e.placeholder_text = "#"
+	idx_e.custom_minimum_size = Vector2(50, 0)
+	var b_pick := Button.new()
+	b_pick.text = "Pick"
+	b_pick.focus_mode = Control.FOCUS_NONE
+	b_pick.pressed.connect(func():
+		if idx_e.text.is_valid_int():
+			out.text = mod_builder().pick_search_index(idx_e.text.to_int())
+	)
+	var path_e := LineEdit.new()
+	path_e.placeholder_text = "node path"
+	path_e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var b_path := Button.new()
+	b_path.text = "Path"
+	b_path.focus_mode = Control.FOCUS_NONE
+	b_path.pressed.connect(func(): out.text = mod_builder().pick_by_path(path_e.text))
+	prow.add_child(idx_e)
+	prow.add_child(b_pick)
+	prow.add_child(path_e)
+	prow.add_child(b_path)
+	box.add_child(prow)
+	var act := HBoxContainer.new()
+	var b_place := Button.new()
+	b_place.text = "Place here"
+	b_place.focus_mode = Control.FOCUS_NONE
+	b_place.pressed.connect(func(): out.text = mod_builder().confirm_place())
+	var b_gy := Button.new()
+	b_gy.text = "Ghost yaw +15"
+	b_gy.focus_mode = Control.FOCUS_NONE
+	b_gy.pressed.connect(func(): out.text = mod_builder().rotate_ghost(15.0))
+	var b_cancel := Button.new()
+	b_cancel.text = "Cancel"
+	b_cancel.focus_mode = Control.FOCUS_NONE
+	b_cancel.pressed.connect(func(): out.text = mod_builder().cancel_place())
+	var b_list := Button.new()
+	b_list.text = "List"
+	b_list.focus_mode = Control.FOCUS_NONE
+	b_list.pressed.connect(func(): out.text = mod_builder().list_placed())
+	act.add_child(b_place)
+	act.add_child(b_gy)
+	act.add_child(b_cancel)
+	act.add_child(b_list)
+	box.add_child(act)
+	var sel := HBoxContainer.new()
+	var sel_e := LineEdit.new()
+	sel_e.placeholder_text = "placed #"
+	sel_e.custom_minimum_size = Vector2(60, 0)
+	var b_sel := Button.new()
+	b_sel.text = "Select"
+	b_sel.focus_mode = Control.FOCUS_NONE
+	b_sel.pressed.connect(func():
+		if sel_e.text.is_valid_int():
+			out.text = mod_builder().select_placed(sel_e.text.to_int())
+	)
+	var b_del := Button.new()
+	b_del.text = "Delete"
+	b_del.focus_mode = Control.FOCUS_NONE
+	b_del.pressed.connect(func(): out.text = mod_builder().delete_selected())
+	var b_clr := Button.new()
+	b_clr.text = "Clear all"
+	b_clr.focus_mode = Control.FOCUS_NONE
+	b_clr.pressed.connect(func(): out.text = mod_builder().clear_all_placed())
+	sel.add_child(sel_e)
+	sel.add_child(b_sel)
+	sel.add_child(b_del)
+	sel.add_child(b_clr)
+	box.add_child(sel)
+	var trow := HBoxContainer.new()
+	var b_aim := Button.new()
+	b_aim.text = "Move to aim"
+	b_aim.focus_mode = Control.FOCUS_NONE
+	b_aim.pressed.connect(func(): out.text = mod_builder().move_to_aim())
+	trow.add_child(b_aim)
+	var b_snap := Button.new()
+	b_snap.text = "Snap ground"
+	b_snap.focus_mode = Control.FOCUS_NONE
+	b_snap.pressed.connect(func(): out.text = mod_builder().snap_y_to_ground())
+	trow.add_child(b_snap)
+	for label_ax_am in [["X-", "x", -0.5], ["X+", "x", 0.5], ["Y-", "y", -0.5], ["Y+", "y", 0.5], ["Z-", "z", -0.5], ["Z+", "z", 0.5]]:
+		var b := Button.new()
+		b.text = label_ax_am[0]
+		b.focus_mode = Control.FOCUS_NONE
+		var ax: String = label_ax_am[1]
+		var am: float = float(label_ax_am[2])
+		b.pressed.connect(func(): out.text = mod_builder().nudge(ax, am))
+		trow.add_child(b)
+	box.add_child(trow)
+	var rrow := HBoxContainer.new()
+	for lab_ax_deg in [["RotY-15", "y", -15.0], ["RotY+15", "y", 15.0], ["RotX-15", "x", -15.0], ["RotZ+15", "z", 15.0]]:
+		var b2 := Button.new()
+		b2.text = lab_ax_deg[0]
+		b2.focus_mode = Control.FOCUS_NONE
+		var ax2: String = lab_ax_deg[1]
+		var deg: float = float(lab_ax_deg[2])
+		b2.pressed.connect(func(): out.text = mod_builder().rotate_axis(ax2, deg))
+		rrow.add_child(b2)
+	box.add_child(rrow)
+	var scrow := HBoxContainer.new()
+	var b_sdown := Button.new()
+	b_sdown.text = "Scale 0.9"
+	b_sdown.focus_mode = Control.FOCUS_NONE
+	b_sdown.pressed.connect(func(): out.text = mod_builder().scale_by(0.9))
+	scrow.add_child(b_sdown)
+	var b_sup := Button.new()
+	b_sup.text = "Scale 1.1"
+	b_sup.focus_mode = Control.FOCUS_NONE
+	b_sup.pressed.connect(func(): out.text = mod_builder().scale_by(1.1))
+	scrow.add_child(b_sup)
+	var b_s1 := Button.new()
+	b_s1.text = "Scale 1"
+	b_s1.focus_mode = Control.FOCUS_NONE
+	b_s1.pressed.connect(func(): out.text = mod_builder().set_scale_uniform(1.0))
+	scrow.add_child(b_s1)
+	box.add_child(scrow)
+	box.add_child(out)
 	return box

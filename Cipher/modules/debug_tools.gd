@@ -1,5 +1,5 @@
 extends RefCounted
-## Cipher debug - 0.2.1
+## Cipher debug tools, this will be expanded later on, but for now its in a working condition.
 
 const MODULE_ID := "debug"
 

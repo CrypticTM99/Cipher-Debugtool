@@ -1,5 +1,5 @@
 extends RefCounted
-## Cipher mods info
+## Cipher mods info — list override.cfg autoloads + on-disk folder sizes
 
 const MODULE_ID := "mods"
 
