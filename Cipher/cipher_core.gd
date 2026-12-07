@@ -253,7 +253,7 @@ func _find_player_walk(n: Node, depth: int) -> Node3D:
 	return null
 
 
-# ---------- UI (always plain CanvasLayer — works even if JuicyWindow is missing) ----------
+# ---------- UI (juicy sucks sometimes - works even if JuicyWindow is missing) ----------
 
 func _build_ui() -> void:
 	_layer = CanvasLayer.new()

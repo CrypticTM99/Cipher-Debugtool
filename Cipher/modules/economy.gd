@@ -1,5 +1,5 @@
 extends RefCounted
-## Cipher economy — grant exact amount once, verify readback
+## Cipher economy - grant exact amount once, verify readback
 
 const MODULE_ID := "economy"
 

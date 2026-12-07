@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Cipher UI — modular panel host
+## Cipher UI modular panel host
 
 signal request_close
 
@@ -25,7 +25,7 @@ func setup(h: Node) -> void:
 	if _title:
 		_title.text = "Cipher  ·  CrypticTM"
 	if _status:
-		_status.text = "dev build — hooks may shift with HOOD patches"
+		_status.text = "dev build v0.2.2, hooks may shift with HOOD patches"
 	_build_tabs()
 	show_tab("Teleport")
 
