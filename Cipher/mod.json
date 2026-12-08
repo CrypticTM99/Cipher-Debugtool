@@ -1,0 +1,17 @@
+{
+  "id": "cipher",
+  "name": "Cipher",
+  "version": "0.2.3",
+  "author": "CrypticTM",
+  "description": "HOOD dev toolkit. Teleport, money probes, hitbox overlays, builder with map save/load, inventory peek, profiler. F8 opens the menu.",
+  "entry": "main.gd",
+  "enabled": true,
+  "tags": [
+    "toolkit",
+    "debug",
+    "builder",
+    "dev"
+  ],
+  "homepage": "",
+  "permissions": []
+}
