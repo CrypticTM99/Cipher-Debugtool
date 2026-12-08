@@ -3,15 +3,19 @@
   "name": "Cipher",
   "version": "0.2.3",
   "author": "CrypticTM",
-  "description": "HOOD dev toolkit. Teleport, money probes, hitbox overlays, builder with map save/load, inventory peek, profiler. F8 opens the menu.",
+  "description": "Dev tools for HOOD. Press F8 to open the menu. Whats inside? Hitbox overlays for checking NPCs and your own character, objects and Builder with search filters (3D / 2D / class) Inventory dump that helps with finding out what node is what, Profiler, Money give function as well as the ability to increase the weekly bank limit for atms, banks and more. This will be consistently updated so expect more bugfixes as well as a better system for save/loading custom maps",
   "entry": "main.gd",
   "enabled": true,
   "tags": [
-    "toolkit",
-    "debug",
+    "utility",
+    "tool",
     "builder",
-    "dev"
+    "gameplay"
   ],
   "homepage": "",
-  "permissions": []
+  "permissions": [
+    "filesystem.user",
+    "filesystem.read",
+    "filesystem.write"
+  ]
 }

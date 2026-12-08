@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Cipher UI modular panel host
+## Cipher UI - modular panel host
 
 signal request_close
 
@@ -23,9 +23,9 @@ func setup(h: Node) -> void:
 	_body = get_node_or_null("Root/Margin/VBox/Body") as VBoxContainer
 	_status = get_node_or_null("Root/Margin/VBox/Status") as Label
 	if _title:
-		_title.text = "Cipher  ·  CrypticTM"
+		_title.text = "Cipher  ·  TOOLKIT"
 	if _status:
-		_status.text = "dev build v0.2.2, hooks may shift with HOOD patches"
+		_status.text = "release build, hooks may shift with HOOD patches"
 	_build_tabs()
 	show_tab("Teleport")
 
@@ -161,7 +161,7 @@ func _make_teleport_page() -> Control:
 func _make_economy_page() -> Control:
 	var box := VBoxContainer.new()
 	var hint := Label.new()
-	hint.text = "Grants cash to player. Verify with Debug if nothing changes."
+	hint.text = "Grants cash to host. Verify with Debug."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(hint)
 
@@ -301,7 +301,7 @@ func _make_loader_page() -> Control:
 
 	var body := Label.new()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.text = "Cipher hosts modules from res://CrypticTM/modules/. Core ships Teleport, Economy, and Debug. Drop additional *.gd module scripts that implement module_id() + on_register(host); they will be picked up on the next load once registered in cipher_core."
+	body.text = "Cipher hosts modules from res://Cipher/modules/. Core ships Teleport, Economy, and Debug. Drop additional *.gd module scripts that implement module_id() + on_register(host); they will be picked up on the next load once registered in cipher_core."
 	box.add_child(body)
 
 	var list := Label.new()
