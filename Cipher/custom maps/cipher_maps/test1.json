@@ -1,0 +1,148 @@
+{
+	"cipher_map": true,
+	"name": "test1",
+	"objects": [
+		{
+			"label": "CipherPlaced_0_ElectricRoom",
+			"name": "CipherPlaced_0_ElectricRoom",
+			"position": [
+				21.4538040161133,
+				24.8104667663574,
+				21.4009342193604
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				0.746215403079987,
+				0.746215403079987,
+				0.746215403079987
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/ElectricRoom"
+		},
+		{
+			"label": "CipherPlaced_1_ElectricRoom",
+			"name": "CipherPlaced_1_ElectricRoom",
+			"position": [
+				24.6674671173096,
+				24.4368762969971,
+				20.5841045379639
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				0.746215403079987,
+				0.746215403079987,
+				0.746215403079987
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/ElectricRoom"
+		},
+		{
+			"label": "CipherPlaced_2_Mesh",
+			"name": "CipherPlaced_2_Mesh",
+			"position": [
+				34.6523399353027,
+				0.695616960525513,
+				21.8875617980957
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/Building02/Mesh"
+		},
+		{
+			"label": "CipherPlaced_3_Mesh",
+			"name": "CipherPlaced_3_Mesh",
+			"position": [
+				27.4155406951904,
+				0.313947856426239,
+				30.6249008178711
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/Building02/Mesh"
+		},
+		{
+			"label": "CipherPlaced_4_Building_Small",
+			"name": "CipherPlaced_4_Building_Small",
+			"position": [
+				46.0711097717285,
+				19.11572265625,
+				8.03917980194092
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/SmallGarageStorage5/Model/Building_Small"
+		},
+		{
+			"label": "CipherPlaced_5_Building_Small",
+			"name": "CipherPlaced_5_Building_Small",
+			"position": [
+				46.0658302307129,
+				24.6298675537109,
+				13.7848377227783
+			],
+			"rotation": [
+				0.0,
+				-0.523598730564117,
+				0.0
+			],
+			"scale": [
+				1.4640998840332,
+				1.46410012245178,
+				1.4640998840332
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/SmallGarageStorage21/Model/Building_Small"
+		},
+		{
+			"label": "CipherPlaced_6_Fridge_Door",
+			"name": "CipherPlaced_6_Fridge_Door",
+			"position": [
+				36.761547088623,
+				24.1746921539307,
+				12.4530439376831
+			],
+			"rotation": [
+				-1.30899739265442,
+				-2.61799383163452,
+				3.14159274101257
+			],
+			"scale": [
+				5.05447149276733,
+				5.05447149276733,
+				5.05447149276733
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Interiors/building_01/Furniture/Apt2/Fridge/Model/Fridge/Fridge_Door"
+		}
+	],
+	"saved_at": "2026-12-08T00:28:34",
+	"version": 1
+}

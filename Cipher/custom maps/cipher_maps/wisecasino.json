@@ -1,0 +1,408 @@
+{
+	"cipher_map": true,
+	"name": "wisecasino",
+	"objects": [
+		{
+			"label": "CipherPlaced_0_Terrain",
+			"name": "CipherPlaced_0_Terrain",
+			"position": [
+				-101.632881164551,
+				8.93795967102051,
+				189.929946899414
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain"
+		},
+		{
+			"label": "CipherPlaced_1_Mesh",
+			"name": "CipherPlaced_1_Mesh",
+			"position": [
+				-229.684173583984,
+				8.5879602432251,
+				195.671997070313
+			],
+			"rotation": [
+				0.0,
+				-1.57079637050629,
+				0.0
+			],
+			"scale": [
+				1.77156090736389,
+				1.77156114578247,
+				1.77156090736389
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/Building01/Mesh"
+		},
+		{
+			"label": "CipherPlaced_2_Stair",
+			"name": "CipherPlaced_2_Stair",
+			"position": [
+				17.2402057647705,
+				9.54899597167969,
+				204.26350402832
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				0.990000009536743,
+				0.990000009536743,
+				0.990000009536743
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Props/fire_escape_storey/Stair"
+		},
+		{
+			"label": "CipherPlaced_3_Stair",
+			"name": "CipherPlaced_3_Stair",
+			"position": [
+				19.3333129882813,
+				9.0879602432251,
+				200.86865234375
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Props/fire_escape_storey/Stair"
+		},
+		{
+			"label": "CipherPlaced_4_floorStone",
+			"name": "CipherPlaced_4_floorStone",
+			"position": [
+				15.7402057647705,
+				9.09249210357666,
+				202.630065917969
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Interiors/roof_stair6/LandingTile/floorStone"
+		},
+		{
+			"label": "CipherPlaced_5_WalkArea4",
+			"name": "CipherPlaced_5_WalkArea4",
+			"position": [
+				-16.7775955200195,
+				9.0879602432251,
+				218.483612060547
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/WalkArea4"
+		},
+		{
+			"label": "CipherPlaced_6_DarkRoad2",
+			"name": "CipherPlaced_6_DarkRoad2",
+			"position": [
+				44.1516456604004,
+				8.5879602432251,
+				263.682525634766
+			],
+			"rotation": [
+				-0.848061978816986,
+				2.0227210521698,
+				-0.857071936130524
+			],
+			"scale": [
+				0.999999821186066,
+				0.999999582767487,
+				0.999999642372131
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/DarkRoad2"
+		},
+		{
+			"label": "CipherPlaced_7_DarkRoad2",
+			"name": "CipherPlaced_7_DarkRoad2",
+			"position": [
+				12.7172393798828,
+				8.46796035766602,
+				331.262145996094
+			],
+			"rotation": [
+				0.0,
+				-1.57079637050629,
+				0.0
+			],
+			"scale": [
+				0.999999821186066,
+				1.0,
+				0.999999821186066
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/DarkRoad2"
+		},
+		{
+			"label": "CipherPlaced_8_DarkRoad3",
+			"name": "CipherPlaced_8_DarkRoad3",
+			"position": [
+				-0.0658619552850723,
+				9.08795928955078,
+				371.625030517578
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/DarkRoad3"
+		},
+		{
+			"label": "CipherPlaced_11_WalkArea14",
+			"name": "CipherPlaced_11_WalkArea14",
+			"position": [
+				-44.7740097045898,
+				9.08823871612549,
+				299.615814208984
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/WalkArea14"
+		},
+		{
+			"label": "CipherPlaced_13_DarkRoad2",
+			"name": "CipherPlaced_13_DarkRoad2",
+			"position": [
+				-33.0488777160645,
+				4.98795986175537,
+				337.912384033203
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/DarkRoad2"
+		},
+		{
+			"label": "CipherPlaced_14_Fences",
+			"name": "CipherPlaced_14_Fences",
+			"position": [
+				-46.8583831787109,
+				2.48795986175537,
+				389.7958984375
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Fences"
+		},
+		{
+			"label": "CipherPlaced_15_Stairs4",
+			"name": "CipherPlaced_15_Stairs4",
+			"position": [
+				-60.2306518554688,
+				4.98795986175537,
+				336.987976074219
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.33100008964539,
+				1.33100020885468,
+				1.33100008964539
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/Stairs4"
+		},
+		{
+			"label": "CipherPlaced_16_WalkArea15",
+			"name": "CipherPlaced_16_WalkArea15",
+			"position": [
+				-75.8174896240234,
+				5.0226149559021,
+				349.930725097656
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Terrain/WalkArea15"
+		},
+		{
+			"label": "CipherPlaced_17_Road10",
+			"name": "CipherPlaced_17_Road10",
+			"position": [
+				-36.3536491394043,
+				5.13795900344849,
+				359.261871337891
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/Entities/Players/CipherPlaced_0_Terrain/Road10"
+		},
+		{
+			"label": "CipherPlaced_18_ConcreteGrafitty_wall_4",
+			"name": "CipherPlaced_18_ConcreteGrafitty_wall_4",
+			"position": [
+				-50.0699310302734,
+				4.98795986175537,
+				362.128601074219
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0342925786972,
+				0.900873184204102,
+				0.900873184204102
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Fences/ConcreteGrafitty_wall_4"
+		},
+		{
+			"label": "CipherPlaced_19_ConcreteGrafitty_wall_6",
+			"name": "CipherPlaced_19_ConcreteGrafitty_wall_6",
+			"position": [
+				-55.4744300842285,
+				4.48795938491821,
+				362.417724609375
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Fences/ConcreteGrafitty_wall_6"
+		},
+		{
+			"label": "@StaticBody3D@28799",
+			"name": "@StaticBody3D@28799",
+			"position": [
+				-50.0499114990234,
+				4.48795938491821,
+				327.294189453125
+			],
+			"rotation": [
+				-0.818877935409546,
+				-0.112918846309185,
+				0.270929366350174
+			],
+			"scale": [
+				0.999999582767487,
+				1.0,
+				0.999999761581421
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Fences/ConcreteGrafitty_wall_6"
+		},
+		{
+			"label": "CipherPlaced_19_Fence_metalfence_both_sides_topbar13",
+			"name": "CipherPlaced_19_Fence_metalfence_both_sides_topbar13",
+			"position": [
+				-39.0135192871094,
+				4.98795986175537,
+				343.1162109375
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				0.93206524848938,
+				0.93206524848938,
+				0.93206524848938
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Fences/Fence_metalfence_both_sides_topbar13"
+		},
+		{
+			"label": "@StaticBody3D@29319",
+			"name": "@StaticBody3D@29319",
+			"position": [
+				-43.7538948059082,
+				4.98795938491821,
+				343.311187744141
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.10000002384186,
+				1.10000002384186,
+				1.10000002384186
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Fences/Fence_metalfence_both_sides_topbar13"
+		}
+	],
+	"saved_at": "2026-12-09T00:00:10",
+	"version": 1
+}

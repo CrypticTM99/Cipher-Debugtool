@@ -1,0 +1,28 @@
+{
+	"cipher_map": true,
+	"name": "default",
+	"objects": [
+		{
+			"label": "CipherPlaced_0_ElectricRoom",
+			"name": "CipherPlaced_0_ElectricRoom",
+			"position": [
+				58.243034362793,
+				42.0389251708984,
+				129.234130859375
+			],
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				0.746215403079987,
+				0.746215403079987,
+				0.746215403079987
+			],
+			"source_path": "/root/Boot/GameView/Viewport/World/City/Buildings/ElectricRoom"
+		}
+	],
+	"saved_at": "2026-12-08T17:53:36",
+	"version": 1
+}
