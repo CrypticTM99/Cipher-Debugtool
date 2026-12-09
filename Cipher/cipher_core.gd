@@ -1,10 +1,12 @@
 extends Node
 ## Cipher by CrypticTM
-## Autoload: CrypticCipher="*res://CrypticTM/cipher_core.gd"
+## Loader: mods/Cipher (entry main.gd). Workshop package.
 ##
 ## HOOD puts the world in a SubViewport. Godot delivers keys to /root children
+## last-first, so a listener that stays the LAST child of /root sees F-keys
+## before the game eats them. (Same approach as the working GamesOMG teleport mod.)
 
-const VERSION := "0.2.2-dev"
+const VERSION := "0.2.3"
 const TAG := "[Cipher]"
 
 var key_toggle: int = KEY_F8
@@ -46,7 +48,7 @@ func _ready() -> void:
 	_register_modules()
 	_install_keys()
 	_build_ui()
-	log_line("Cipher %s LOADED AND READY press %s for UI, %s teleport, %s back" % [
+	log_line("Cipher %s READY — press %s for UI, %s teleport, %s back" % [
 		VERSION, OS.get_keycode_string(key_toggle), OS.get_keycode_string(key_tp), OS.get_keycode_string(key_back)
 	])
 
@@ -73,7 +75,7 @@ func _load_cfg() -> void:
 
 
 func _register_modules() -> void:
-	for rel in ["modules/teleport.gd", "modules/economy.gd", "modules/debug_tools.gd", "modules/visual_debug.gd", "modules/inventory.gd", "modules/mods_info.gd", "modules/builder.gd"]:
+	for rel in ["modules/teleport.gd", "modules/economy.gd", "modules/debug_tools.gd", "modules/visual_debug.gd", "modules/inventory.gd", "modules/mods_info.gd", "modules/builder.gd", "modules/profiler.gd"]:
 		var path := _dir.path_join(rel)
 		if not ResourceLoader.exists(path):
 			log_line("missing module %s" % path)
@@ -127,6 +129,10 @@ func mod_builder() -> Object:
 	return get_module("builder")
 
 
+func mod_profiler() -> Object:
+	return get_module("profiler")
+
+
 
 
 var _pause_layer: CanvasLayer
@@ -142,6 +148,9 @@ func _process(delta: float) -> void:
 	var bld = mod_builder()
 	if bld != null and bld.has_method("tick"):
 		bld.tick(delta)
+	var prof = mod_profiler()
+	if prof != null and prof.has_method("tick"):
+		prof.tick(delta)
 	_update_pause_mods_panel()
 
 
@@ -251,7 +260,7 @@ func _find_player_walk(n: Node, depth: int) -> Node3D:
 	return null
 
 
-# ---------- UI (juicy sucks sometimes - works even if JuicyWindow is missing) ----------
+# ---------- UI (always plain CanvasLayer — works even if JuicyWindow is missing) ----------
 
 func _build_ui() -> void:
 	_layer = CanvasLayer.new()
@@ -531,6 +540,21 @@ func _page_debug() -> Control:
 	b_money.focus_mode = Control.FOCUS_NONE
 	b_money.pressed.connect(func(): _debug_set(mod_debug().probe_money()))
 	tools.add_child(b_money)
+	var b_3d := Button.new()
+	b_3d.text = "List 3D"
+	b_3d.focus_mode = Control.FOCUS_NONE
+	b_3d.pressed.connect(func(): _debug_set(mod_debug().find_match_dim("", "3d")))
+	tools.add_child(b_3d)
+	var b_2d := Button.new()
+	b_2d.text = "List 2D"
+	b_2d.focus_mode = Control.FOCUS_NONE
+	b_2d.pressed.connect(func(): _debug_set(mod_debug().find_match_dim("", "2d")))
+	tools.add_child(b_2d)
+	var b_self := Button.new()
+	b_self.text = "Self-test"
+	b_self.focus_mode = Control.FOCUS_NONE
+	b_self.pressed.connect(func(): _debug_set(mod_debug().self_test()))
+	tools.add_child(b_self)
 	box.add_child(tools)
 
 	var srow := HBoxContainer.new()
@@ -576,38 +600,63 @@ func _page_loader() -> Control:
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.text = "Cipher modules + mods from override.cfg (folder sizes on disk)."
+	l.text = "Mods + live performance. Works with HoodModLoader when present."
 	box.add_child(l)
-	var list := Label.new()
-	list.name = "ModList"
-	list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(list)
 	var out := TextEdit.new()
 	out.name = "ModsReport"
 	out.editable = false
 	out.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	out.custom_minimum_size = Vector2(0, 180)
 	box.add_child(out)
+	var row := HBoxContainer.new()
 	var ref := Button.new()
-	ref.text = "Refresh modules + mod sizes"
+	ref.text = "Refresh"
 	ref.focus_mode = Control.FOCUS_NONE
 	ref.pressed.connect(func():
 		var ids: PackedStringArray = PackedStringArray()
 		for id in list_modules():
 			ids.append("• " + str(id))
-		list.text = "Cipher modules:\n" + "\n".join(ids)
+		var body := "Cipher modules:\n" + "\n".join(ids) + "\n\n"
 		if mod_mods() != null:
-			out.text = mod_mods().list_report(true)
+			body += mod_mods().list_report(true)
+		out.text = body
 		set_status("Loader refreshed.")
 	)
-	box.add_child(ref)
+	row.add_child(ref)
+	var b_prof := Button.new()
+	b_prof.text = "Toggle profiler"
+	b_prof.focus_mode = Control.FOCUS_NONE
+	b_prof.pressed.connect(func():
+		if mod_profiler() != null:
+			set_status(mod_profiler().toggle())
+			out.text = mod_profiler().full_report()
+	)
+	row.add_child(b_prof)
+	var b_snap := Button.new()
+	b_snap.text = "Perf snapshot"
+	b_snap.focus_mode = Control.FOCUS_NONE
+	b_snap.pressed.connect(func():
+		var body := ""
+		if mod_mods() != null:
+			body = mod_mods().list_report(true)
+		if mod_profiler() != null:
+			body += "\n\n" + mod_profiler().full_report()
+		out.text = body
+		set_status("Perf snapshot.")
+	)
+	row.add_child(b_snap)
+	box.add_child(row)
+	# initial fill
 	var ids2: PackedStringArray = PackedStringArray()
 	for id in list_modules():
 		ids2.append("• " + str(id))
-	list.text = "Cipher modules:\n" + "\n".join(ids2)
+	var init := "Cipher modules:\n" + "\n".join(ids2)
 	if mod_mods() != null:
-		out.text = mod_mods().list_report(true)
+		init += "\n\n" + mod_mods().list_report(true)
+	out.text = init
 	return box
+
+
 
 
 func _build_pause_mods_panel() -> void:
@@ -872,6 +921,16 @@ func _page_modder() -> Control:
 	b_en.focus_mode = Control.FOCUS_NONE
 	b_en.pressed.connect(func(): out.text = mod_debug().engine_info())
 	row2.add_child(b_en)
+	var b_st := Button.new()
+	b_st.text = "Self-test"
+	b_st.focus_mode = Control.FOCUS_NONE
+	b_st.pressed.connect(func(): out.text = mod_debug().self_test())
+	row2.add_child(b_st)
+	var b_vp := Button.new()
+	b_vp.text = "Viewports"
+	b_vp.focus_mode = Control.FOCUS_NONE
+	b_vp.pressed.connect(func(): out.text = mod_debug().viewport_stack())
+	row2.add_child(b_vp)
 	box.add_child(row2)
 
 	var row3 := HBoxContainer.new()
@@ -1034,10 +1093,10 @@ func _page_credits() -> Control:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.text = (
 		"Version %s\n\n"
-		+ "A modular HOOD toolkit (Godot override.cfg autoload).\n\n"
+		+ "A modular HOOD toolkit for Mod Loader / Workshop.\n\n"
 		+ "Credits\n"
 		+ "• CrypticTM — design & maintenance\n"
-		+ "• HOOD community modders — override.cfg patterns\n"
+		+ "• HOOD community modders\n"
 		+ "• Not affiliated with AOZ / HOOD\n\n"
 		+ "Status\n"
 		+ "• In development — public source later\n"
@@ -1127,27 +1186,42 @@ func _page_builder() -> Control:
 	var box := VBoxContainer.new()
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var hint := Label.new()
-	hint.text = "Search in-world objects, pick index, Place (max 10). Ghost has no collision. Then move/rotate/scale."
+	hint.text = "Filter 3D for placement. 2D hits are inspect-only (paths for Debug). Ghost is collision-free."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(hint)
+
 	var out := TextEdit.new()
 	out.editable = false
 	out.custom_minimum_size = Vector2(0, 120)
 	out.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	var frow := HBoxContainer.new()
+	for fname in ["3d", "2d", "class", "all"]:
+		var fb := Button.new()
+		fb.text = fname.to_upper()
+		fb.focus_mode = Control.FOCUS_NONE
+		var fcopy: String = str(fname)
+		fb.pressed.connect(func():
+			set_status(mod_builder().set_dim_filter(fcopy))
+		)
+		frow.add_child(fb)
+	box.add_child(frow)
+
 	var srow := HBoxContainer.new()
 	var search_e := LineEdit.new()
-	search_e.placeholder_text = "Search: crate, door, building…"
+	search_e.placeholder_text = "Search name / class…"
 	search_e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var b_search := Button.new()
 	b_search.text = "Search"
 	b_search.focus_mode = Control.FOCUS_NONE
 	b_search.pressed.connect(func():
 		out.text = mod_builder().search_objects(search_e.text)
-		set_status("Search done.")
+		set_status(mod_builder().status())
 	)
 	srow.add_child(search_e)
 	srow.add_child(b_search)
 	box.add_child(srow)
+
 	var prow := HBoxContainer.new()
 	var idx_e := LineEdit.new()
 	idx_e.placeholder_text = "#"
@@ -1171,6 +1245,7 @@ func _page_builder() -> Control:
 	prow.add_child(path_e)
 	prow.add_child(b_path)
 	box.add_child(prow)
+
 	var act := HBoxContainer.new()
 	var b_place := Button.new()
 	b_place.text = "Place here"
@@ -1193,6 +1268,7 @@ func _page_builder() -> Control:
 	act.add_child(b_cancel)
 	act.add_child(b_list)
 	box.add_child(act)
+
 	var sel := HBoxContainer.new()
 	var sel_e := LineEdit.new()
 	sel_e.placeholder_text = "placed #"
@@ -1217,6 +1293,7 @@ func _page_builder() -> Control:
 	sel.add_child(b_del)
 	sel.add_child(b_clr)
 	box.add_child(sel)
+
 	var trow := HBoxContainer.new()
 	var b_aim := Button.new()
 	b_aim.text = "Move to aim"
@@ -1232,21 +1309,23 @@ func _page_builder() -> Control:
 		var b := Button.new()
 		b.text = label_ax_am[0]
 		b.focus_mode = Control.FOCUS_NONE
-		var ax: String = label_ax_am[1]
+		var ax: String = str(label_ax_am[1])
 		var am: float = float(label_ax_am[2])
 		b.pressed.connect(func(): out.text = mod_builder().nudge(ax, am))
 		trow.add_child(b)
 	box.add_child(trow)
+
 	var rrow := HBoxContainer.new()
 	for lab_ax_deg in [["RotY-15", "y", -15.0], ["RotY+15", "y", 15.0], ["RotX-15", "x", -15.0], ["RotZ+15", "z", 15.0]]:
 		var b2 := Button.new()
 		b2.text = lab_ax_deg[0]
 		b2.focus_mode = Control.FOCUS_NONE
-		var ax2: String = lab_ax_deg[1]
+		var ax2: String = str(lab_ax_deg[1])
 		var deg: float = float(lab_ax_deg[2])
 		b2.pressed.connect(func(): out.text = mod_builder().rotate_axis(ax2, deg))
 		rrow.add_child(b2)
 	box.add_child(rrow)
+
 	var scrow := HBoxContainer.new()
 	var b_sdown := Button.new()
 	b_sdown.text = "Scale 0.9"
@@ -1264,5 +1343,27 @@ func _page_builder() -> Control:
 	b_s1.pressed.connect(func(): out.text = mod_builder().set_scale_uniform(1.0))
 	scrow.add_child(b_s1)
 	box.add_child(scrow)
+	var map_row := HBoxContainer.new()
+	var map_e := LineEdit.new()
+	map_e.text = "default"
+	map_e.placeholder_text = "map name"
+	map_e.custom_minimum_size = Vector2(100, 0)
+	var b_save := Button.new()
+	b_save.text = "Save map"
+	b_save.focus_mode = Control.FOCUS_NONE
+	b_save.pressed.connect(func(): out.text = mod_builder().save_map(map_e.text))
+	var b_load := Button.new()
+	b_load.text = "Load map"
+	b_load.focus_mode = Control.FOCUS_NONE
+	b_load.pressed.connect(func(): out.text = mod_builder().load_map(map_e.text))
+	var b_maps := Button.new()
+	b_maps.text = "List maps"
+	b_maps.focus_mode = Control.FOCUS_NONE
+	b_maps.pressed.connect(func(): out.text = mod_builder().list_maps())
+	map_row.add_child(map_e)
+	map_row.add_child(b_save)
+	map_row.add_child(b_load)
+	map_row.add_child(b_maps)
+	box.add_child(map_row)
 	box.add_child(out)
 	return box

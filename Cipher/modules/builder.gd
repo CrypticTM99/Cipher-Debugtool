@@ -2,7 +2,7 @@ extends RefCounted
 ## Cipher builder 0.2.3 - workshop fix
 
 const MODULE_ID := "builder"
-const MAX_PLACED := 20
+const MAX_PLACED := 100
 const MAX_SEARCH := 250
 
 var host: Node

@@ -1,5 +1,5 @@
 extends RefCounted
-## Cipher profiler
+## Cipher profiler [WIP] I'll be adding more to this as time goes on so expect it to pick up more debug info
 
 const MODULE_ID := "profiler"
 
