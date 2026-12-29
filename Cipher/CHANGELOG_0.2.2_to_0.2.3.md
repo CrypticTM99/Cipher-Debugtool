@@ -28,3 +28,9 @@ Short list of what changed. No fluff.
 1 **Steam Workshop** subscribe to the mod, and it will be in `HOOD/mods/`
 2. **HOOD Mod Loader:** drop the `Cipher` folder into `HOOD/mods/`
 3. **Classic:** `override.cfg` + `CrypticTM/` next to `HOOD.exe`
+
+## Guides (WIP)
+- Additional guides will be added over time, covering the mod's core functionality, its underlying structure, and what does what.
+- A dedicated guide for builder.gd, explaining its functionality and how the builder system works.
+- Instructions for anyone who wants to create and use their own custom tabs into the mod.
+- A Map Load guide covering how the map save/loading system works.
